@@ -1,0 +1,7 @@
+.DS_Store
+*.app
+*.pdf
+.yayin.env
+.impeccable/
+.claude/
+/Deneme Kitabı.md

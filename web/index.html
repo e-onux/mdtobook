@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Kitapçık: Markdown dosyanı kitaba çevir</title>
+<meta name="description" content="Markdown dosyanı bırak, kapağı ve içindekileri hazır bir kitapçık olsun. A4 kâğıda bas, ortadan katla. Dosyan bilgisayarından çıkmaz.">
+<meta property="og:title" content="Kitapçık: Markdown dosyanı kitaba çevir">
+<meta property="og:description" content="Dosyanı bırak, A4 kâğıda bas, ortadan katla. Her şey tarayıcında olur.">
+<meta property="og:image" content="https://sidre.site/mdtobook/onizleme.png">
+<meta property="og:type" content="website">
+<link rel="canonical" href="https://sidre.site/mdtobook/">
+<link rel="icon" href="simge.svg" type="image/svg+xml">
+<link rel="stylesheet" href="kitap.css?v=1">
+<link rel="stylesheet" href="stil.css?v=1">
+</head>
+<body>
+
+<main id="karsilama">
+  <div class="soz">
+    <h1>Markdown dosyanı kitaba çevir</h1>
+    <p>Dosyanı bırak, kapağı ve içindekileri hazır olsun. A4 kâğıda bas, ortadan katla, zımbala.</p>
+    <div class="dugmeler">
+      <button class="ana" id="sec" type="button">Dosya seç</button>
+      <button class="ikinci" id="ornekAc" type="button">Örnek kitabı aç</button>
+    </div>
+    <p class="not">Dosyan bilgisayarından çıkmaz, kitap tarayıcında hazırlanır. Yazında resim varsa dosyayla birlikte resimleri ya da klasörün tamamını bırak.</p>
+    <p class="hata" id="karsilamaHata" role="alert" hidden></p>
+  </div>
+  <div class="sahne">
+    <div class="kagit" id="kagit" aria-hidden="true"></div>
+    <div class="renkler" id="renklerKarsilama" role="radiogroup" aria-label="Kitabın rengi"></div>
+  </div>
+  <footer><a href="https://github.com/e-onux/mdtobook">Kaynak kodu ve Mac uygulaması</a></footer>
+</main>
+
+<div id="atolye" hidden>
+  <aside aria-label="Kitap ayarları">
+    <header>
+      <h1 id="kitapAdi"></h1>
+      <p id="kitapBilgi" aria-live="polite"></p>
+      <div class="sekmeler" role="tablist" aria-label="Ayarlar">
+        <button role="tab" id="s-baski" aria-controls="p-baski" aria-selected="true" type="button">Baskı</button>
+        <button role="tab" id="s-kapak" aria-controls="p-kapak" aria-selected="false" tabindex="-1" type="button">Kapak</button>
+        <button role="tab" id="s-sayfalar" aria-controls="p-sayfalar" aria-selected="false" tabindex="-1" type="button">Sayfalar</button>
+      </div>
+    </header>
+
+    <section role="tabpanel" id="p-baski" aria-labelledby="s-baski">
+      <p class="uyari" id="semaUyari" hidden></p>
+      <p class="uyari" id="resimUyari" hidden></p>
+      <p class="uyari" id="genelHata" role="alert" hidden></p>
+      <button class="genis ana" id="icYazdir" type="button">1. İç yüzleri yazdır</button>
+      <p class="ipucu" id="pencereNotu">Yazdırma penceresinde A4 ve yatay seçili olsun. Çift taraflı baskıyı kapat, ölçeği %100 bırak.</p>
+      <p id="icNotu" hidden>Bütün yapraklar çıkınca desteyi olduğu gibi al, sırasını bozma. Boş yüzler üstte kalacak şekilde besleyiciye koy, sonra arka yüzleri bastır. Daha önce bastıysan aynı şekilde koy.</p>
+      <button class="genis" id="arkaYazdir" type="button">2. Arka yüzleri yazdır</button>
+      <p id="arkaNotu" hidden></p>
+      <details id="arkaYardim">
+        <summary>Arka yüzler doğru mu?</summary>
+        <p>Son baskıda kapağın olduğu yaprağı al, kapağı kitap gibi aç. Hemen arkasında hangi sayfa var?</p>
+        <div class="secenekler" id="arkaSecenekler"></div>
+        <p class="sonuc" id="arkaSonuc" role="status" hidden></p>
+        <label class="onay"><input type="checkbox" id="ters"> Yaprakları ters sırada bas</label>
+        <label class="onay"><input type="checkbox" id="dondur"> Arka yüzleri baş aşağı çevir</label>
+      </details>
+      <h2>PDF olarak kaydet</h2>
+      <div class="ciftli">
+        <button id="baskiPdf" type="button">Baskı PDF’i</button>
+        <button id="okumaPdf" type="button">Okuma PDF’i</button>
+      </div>
+      <p class="ipucu">Açılan pencerede hedef olarak “PDF olarak kaydet” seç.</p>
+    </section>
+
+    <section role="tabpanel" id="p-kapak" aria-labelledby="s-kapak" hidden>
+      <div class="tarzlar" id="tarzlar" role="radiogroup" aria-label="Kapak biçimi"></div>
+      <div class="renkler" id="renkler" role="radiogroup" aria-label="Kitabın rengi"></div>
+      <label class="kendi">Kendi rengin <input type="color" id="kendiRenk"></label>
+      <div id="resimAlani" hidden>
+        <button id="resimSec" type="button">Kapak resmi seç</button>
+        <label class="onay"><input type="checkbox" id="doldur"> Resim alanı doldursun, kenarları kesilebilir</label>
+      </div>
+      <div class="alanlar">
+        <label for="k-baslik">Başlık</label><input id="k-baslik" type="text" autocomplete="off">
+        <label for="k-altBaslik">Alt başlık</label><input id="k-altBaslik" type="text" autocomplete="off">
+        <label for="k-yazar">Yazar</label><input id="k-yazar" type="text" autocomplete="off">
+        <label for="k-tarih">Tarih</label><input id="k-tarih" type="text" autocomplete="off">
+      </div>
+      <p class="ipucu">Boş bıraktığın alan, Markdown dosyasındaki bilgiyi kullanır.</p>
+      <label class="ustte" for="k-arkaYazi">Arka kapak yazısı</label>
+      <textarea id="k-arkaYazi" rows="4"></textarea>
+    </section>
+
+    <section role="tabpanel" id="p-sayfalar" aria-labelledby="s-sayfalar" hidden>
+      <fieldset class="parcali"><legend>Yazı boyutu</legend>
+        <label><input type="radio" name="punto" value="9.5"><span>Küçük</span></label>
+        <label><input type="radio" name="punto" value="10.5"><span>Orta</span></label>
+        <label><input type="radio" name="punto" value="12"><span>Büyük</span></label>
+      </fieldset>
+      <label class="onay"><input type="checkbox" id="icindekiler"> İçindekiler sayfası</label>
+      <label class="onay"><input type="checkbox" id="yeniSayfa"> Her bölüm yeni sayfada başlasın</label>
+      <label class="sayi">Sonda çizgili not sayfası <input type="number" id="notSayfasi" min="0" max="60" step="1" inputmode="numeric"></label>
+      <p class="ipucu" id="notBilgi"></p>
+      <label class="ustte" for="forma">Ciltleme</label>
+      <select id="forma">
+        <option value="0">Tek deste, zımba</option>
+        <option value="4">4 yapraklık formalar</option>
+        <option value="8">8 yapraklık formalar</option>
+      </select>
+      <p class="ipucu" id="formaBilgi" hidden></p>
+    </section>
+  </aside>
+
+  <div class="tezgah">
+    <div class="ust">
+      <fieldset class="parcali"><legend class="gizli">Önizleme</legend>
+        <label><input type="radio" name="gorunum" value="baski" checked><span>Baskı sırası</span></label>
+        <label><input type="radio" name="gorunum" value="kitap"><span>Kitap</span></label>
+      </fieldset>
+      <button id="yeniKitap" type="button">Başka dosya</button>
+    </div>
+    <div id="onizleme" tabindex="0" role="region" aria-label="Sayfa önizlemesi"></div>
+  </div>
+</div>
+
+<div id="birak" aria-hidden="true"><p>Bırak, kitap olsun</p></div>
+<input type="file" id="dosya" multiple accept=".md,.markdown,.mdown,.txt,text/markdown,text/plain,image/*" hidden>
+<input type="file" id="resimDosyasi" accept="image/*" hidden>
+<noscript>Kitabı tarayıcın hazırlıyor, bu yüzden JavaScript açık olmalı.</noscript>
+<script type="module" src="uygulama.js?v=1"></script>
+</body>
+</html>
