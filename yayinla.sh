@@ -5,5 +5,6 @@ set -e
 cd "$(dirname "$0")"
 source ./.yayin.env
 : "${YAYIN_HEDEF:?YAYIN_HEDEF boş}"
-rsync -rtz --delete --exclude .DS_Store --chmod=D755,F644 web/ "${YAYIN_HEDEF%/}/"
-curl -fsS -o /dev/null -w "Yayında: %{url_effective} (%{http_code})\n" https://sidre.site/mdtobook/
+chmod -R u=rwX,go=rX web
+rsync -rptz --delete --exclude .DS_Store web/ "${YAYIN_HEDEF%/}/"
+curl -fsS https://sidre.site/mdtobook/ | cmp - web/index.html && echo "Yayında: https://sidre.site/mdtobook/"
